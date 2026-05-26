@@ -1,0 +1,14 @@
+# Build do Maven
+target/
+
+# Binarios Java
+*.class
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Sistema
+.DS_Store
+Thumbs.db
