@@ -14,7 +14,7 @@ public class ConexaoBD {
     
     // Credenciais de acesso do MySQL
     private static final String USER = "root"; 
-    private static final String PASS = "tinCTrom"; 
+    private static final String PASS = "David@0711"; 
 
     public static Connection getConexao() throws SQLException {
         try {

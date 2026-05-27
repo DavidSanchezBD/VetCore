@@ -22,21 +22,16 @@ public class TutorDAO {
         try {
             conn = ConexaoBD.getConexao();
             stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-
             stmt.setString(1, tutor.getNome());
             stmt.setString(2, tutor.getCpf());
             stmt.setString(3, tutor.getTelefone());
             stmt.setString(4, tutor.getEmail());
-
             stmt.executeUpdate();
 
-            // Recupera o ID gerado pelo MySQL (AUTO_INCREMENT)
             rsKeys = stmt.getGeneratedKeys();
             if (rsKeys.next()) {
                 tutor.setId(rsKeys.getInt(1));
             }
-
-            System.out.println("Tutor " + tutor.getNome() + " salvo com sucesso (id=" + tutor.getId() + ").");
             return true;
 
         } catch (SQLException e) {
@@ -49,20 +44,19 @@ public class TutorDAO {
         }
     }
 
+    // UPDATE modificado para buscar e alterar usando o CPF
     public boolean alterar(Tutor tutor) {
-        String sql = "UPDATE tutor SET nome = ?, cpf = ?, telefone = ?, email = ? WHERE id = ?";
+        String sql = "UPDATE tutor SET nome = ?, telefone = ?, email = ? WHERE cpf = ?";
         Connection conn = null;
         PreparedStatement stmt = null;
 
         try {
             conn = ConexaoBD.getConexao();
             stmt = conn.prepareStatement(sql);
-
             stmt.setString(1, tutor.getNome());
-            stmt.setString(2, tutor.getCpf());
-            stmt.setString(3, tutor.getTelefone());
-            stmt.setString(4, tutor.getEmail());
-            stmt.setInt(5, tutor.getId());
+            stmt.setString(2, tutor.getTelefone());
+            stmt.setString(3, tutor.getEmail());
+            stmt.setString(4, tutor.getCpf()); // Usa o CPF como chave de busca
 
             int linhas = stmt.executeUpdate();
             return linhas > 0;
@@ -76,15 +70,16 @@ public class TutorDAO {
         }
     }
 
-    public boolean excluir(int id) {
-        String sql = "DELETE FROM tutor WHERE id = ?";
+    // DELETE modificado para receber a String do CPF
+    public boolean excluir(String cpf) {
+        String sql = "DELETE FROM tutor WHERE cpf = ?";
         Connection conn = null;
         PreparedStatement stmt = null;
 
         try {
             conn = ConexaoBD.getConexao();
             stmt = conn.prepareStatement(sql);
-            stmt.setInt(1, id);
+            stmt.setString(1, cpf);
 
             int linhas = stmt.executeUpdate();
             return linhas > 0;
@@ -98,8 +93,9 @@ public class TutorDAO {
         }
     }
 
-    public Tutor buscarPorId(int id) {
-        String sql = "SELECT id, nome, cpf, telefone, email FROM tutor WHERE id = ?";
+    // READ modificado para buscar pela String do CPF
+    public Tutor buscarPorCpf(String cpf) {
+        String sql = "SELECT id, nome, cpf, telefone, email FROM tutor WHERE cpf = ?";
         Connection conn = null;
         PreparedStatement stmt = null;
         ResultSet rs = null;
@@ -107,7 +103,7 @@ public class TutorDAO {
         try {
             conn = ConexaoBD.getConexao();
             stmt = conn.prepareStatement(sql);
-            stmt.setInt(1, id);
+            stmt.setString(1, cpf);
             rs = stmt.executeQuery();
 
             if (rs.next()) {
@@ -136,11 +132,9 @@ public class TutorDAO {
             conn = ConexaoBD.getConexao();
             stmt = conn.prepareStatement(sql);
             rs = stmt.executeQuery();
-
             while (rs.next()) {
                 tutores.add(montarTutor(rs));
             }
-
         } catch (SQLException e) {
             System.err.println("Erro ao listar tutores: " + e.getMessage());
         } finally {
@@ -151,7 +145,6 @@ public class TutorDAO {
         return tutores;
     }
 
-    // Monta um objeto Tutor a partir da linha atual do ResultSet
     private Tutor montarTutor(ResultSet rs) throws SQLException {
         Tutor t = new Tutor();
         t.setId(rs.getInt("id"));
