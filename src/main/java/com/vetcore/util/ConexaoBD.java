@@ -7,14 +7,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class ConexaoBD {
-    
+
     // URL de conexão apontando para a base de dados local 'vetcore_db'
     // Inclui parâmetros recomendados para fuso horário (Timezone) e segurança (SSL)
     private static final String URL = "jdbc:mysql://localhost:3306/vetcore_db?useTimezone=true&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true";
-    
+
     // Credenciais de acesso do MySQL
-    private static final String USER = "root"; 
-    private static final String PASS = "David@0711"; 
+    private static final String USER = "root";
+    private static final String PASS = "tinCTrom";
 
     public static Connection getConexao() throws SQLException {
         try {

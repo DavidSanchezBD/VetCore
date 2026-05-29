@@ -23,13 +23,13 @@ public class TelaPrincipal {
         menuLateral.setStyle("-fx-background-color: #2C3E50;"); // Cor escura para o menu
         menuLateral.setPrefWidth(200);
 
-        Button btnDashboard = criarBotaoMenu("Dashboard");
+        Button btnDashboard = criarBotaoMenu("Home");
         Button btnTutores = criarBotaoMenu("Tutores");
         Button btnAnimais = criarBotaoMenu("Pacientes");
         Button btnVeterinarios = criarBotaoMenu("Veterinários");
 
         menuLateral.getChildren().addAll(btnDashboard, btnTutores, btnAnimais, btnVeterinarios);
-        
+
         // Fixando o menu na esquerda do BorderPane
         layoutPrincipal.setLeft(menuLateral);
 
@@ -48,13 +48,13 @@ public class TelaPrincipal {
         // Ação do botão Tutores: Instancia e injeta o módulo completo de gerenciamento
         btnTutores.setOnAction(evento -> {
             TelaTutor moduloTutor = new TelaTutor();
-            layoutPrincipal.setCenter(moduloTutor.getLayout()); 
+            layoutPrincipal.setCenter(moduloTutor.getLayout());
         });
 
         // Ação do botão Pacientes: Instancia e injeta o prontuário
         btnAnimais.setOnAction(evento -> {
             TelaPaciente telaPaciente = new TelaPaciente();
-            layoutPrincipal.setCenter(telaPaciente.getLayout()); 
+            layoutPrincipal.setCenter(telaPaciente.getLayout());
         });
 
         btnVeterinarios.setOnAction(evento -> {
@@ -69,15 +69,15 @@ public class TelaPrincipal {
         palco.show();
     }
 
-// Método auxiliar atualizado para UX dinâmico e botões animados
+    // Método auxiliar atualizado para UX dinâmico e botões animados
     private Button criarBotaoMenu(String texto) {
         Button btn = new Button(texto);
-        btn.setMaxWidth(Double.MAX_VALUE); 
-        
+        btn.setMaxWidth(Double.MAX_VALUE);
+
         // Estilos CSS definidos em variáveis para facilitar a troca
         String estiloBase = "-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10px;";
         String estiloHover = "-fx-background-color: #34495E; -fx-text-fill: #48DBFB; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10px; -fx-background-radius: 5px;";
-        
+
         btn.setStyle(estiloBase);
 
         // 1. Feedback visual: Muda o cursor para a "mãozinha"
@@ -87,12 +87,13 @@ public class TelaPrincipal {
         btn.setOnMouseEntered(e -> btn.setStyle(estiloHover));
         btn.setOnMouseExited(e -> btn.setStyle(estiloBase));
 
-        // 3. Animação Mecânica de Clique: Dá aquele efeito de botão "afundando" rápido e responsivo
+        // 3. Animação Mecânica de Clique: Dá aquele efeito de botão "afundando" rápido
+        // e responsivo
         btn.setOnMousePressed(e -> {
             btn.setScaleX(0.95);
             btn.setScaleY(0.95);
         });
-        
+
         // Quando o usuário solta o clique, o botão volta ao tamanho original (100%)
         btn.setOnMouseReleased(e -> {
             btn.setScaleX(1.0);

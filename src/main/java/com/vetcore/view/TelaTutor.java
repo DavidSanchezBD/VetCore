@@ -35,7 +35,7 @@ public class TelaTutor {
 
         conteudoDinamico = new VBox(15);
         conteudoDinamico.setPadding(new Insets(10));
-        
+
         carregarTelaCadastro();
 
         btnCadastrar.setOnAction(e -> carregarTelaCadastro());
@@ -54,35 +54,43 @@ public class TelaTutor {
         Label subTitulo = new Label("Novo Cadastro de Tutor");
         subTitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;");
 
-        TextField txtNome = new TextField(); txtNome.setPromptText("Nome completo");
-        TextField txtCpf = new TextField(); txtCpf.setPromptText("CPF (apenas números)");
-        TextField txtTelefone = new TextField(); txtTelefone.setPromptText("Telefone");
-        TextField txtEmail = new TextField(); txtEmail.setPromptText("E-mail");
-        
+        TextField txtNome = new TextField();
+        txtNome.setPromptText("Nome completo");
+        TextField txtCpf = new TextField();
+        txtCpf.setPromptText("CPF (apenas números)");
+        TextField txtTelefone = new TextField();
+        txtTelefone.setPromptText("Telefone");
+        TextField txtEmail = new TextField();
+        txtEmail.setPromptText("E-mail");
+
         Label lblFeedback = new Label();
         Button btnSalvar = criarBotaoAcao("Salvar no Banco", "#27AE60", "#2ECC71");
 
         btnSalvar.setOnAction(evento -> {
-            if(txtNome.getText().isEmpty() || txtCpf.getText().isEmpty()) {
+            if (txtNome.getText().isEmpty() || txtCpf.getText().isEmpty()) {
                 lblFeedback.setText("Nome e CPF são obrigatórios!");
                 lblFeedback.setStyle("-fx-text-fill: #C0392B;");
                 return;
             }
-            
+
             Tutor novoTutor = new Tutor(txtNome.getText(), txtCpf.getText(), txtTelefone.getText(), txtEmail.getText());
             boolean sucesso = dao.inserir(novoTutor);
-            
+
             if (sucesso) {
                 lblFeedback.setText("Tutor cadastrado com sucesso!");
                 lblFeedback.setStyle("-fx-text-fill: #27AE60; -fx-font-weight: bold;");
-                txtNome.clear(); txtCpf.clear(); txtTelefone.clear(); txtEmail.clear();
+                txtNome.clear();
+                txtCpf.clear();
+                txtTelefone.clear();
+                txtEmail.clear();
             } else {
                 lblFeedback.setText("Erro ao cadastrar tutor. CPF já existente?");
                 lblFeedback.setStyle("-fx-text-fill: #C0392B;");
             }
         });
 
-        conteudoDinamico.getChildren().addAll(subTitulo, txtNome, txtCpf, txtTelefone, txtEmail, btnSalvar, lblFeedback);
+        conteudoDinamico.getChildren().addAll(subTitulo, txtNome, txtCpf, txtTelefone, txtEmail, btnSalvar,
+                lblFeedback);
     }
 
     // --- 2. CONSULTA ---
@@ -92,7 +100,7 @@ public class TelaTutor {
         Label subTitulo = new Label("Consultar Dados do Tutor por CPF");
         subTitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;");
 
-        TextField txtBuscarCpf = new TextField(); 
+        TextField txtBuscarCpf = new TextField();
         txtBuscarCpf.setPromptText("Digite o CPF do tutor...");
         Button btnBuscar = criarBotaoAcao("Buscar Registro", "#2980B9", "#3498DB");
 
@@ -101,14 +109,14 @@ public class TelaTutor {
         btnBuscar.setOnAction(e -> {
             painelResultado.getChildren().clear();
             String cpfBusca = txtBuscarCpf.getText().trim();
-            Tutor encontrado = dao.buscarPorCpf(cpfBusca); 
-            
+            Tutor encontrado = dao.buscarPorCpf(cpfBusca);
+
             if (encontrado != null) {
                 Label lblNome = new Label("Nome: " + encontrado.getNome());
                 Label lblCpf = new Label("CPF: " + encontrado.getCpf());
                 Label lblTel = new Label("Telefone: " + encontrado.getTelefone());
                 Label lblEmail = new Label("E-mail: " + encontrado.getEmail());
-                
+
                 lblNome.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
                 painelResultado.getChildren().addAll(lblNome, lblCpf, lblTel, lblEmail);
             } else {
@@ -128,7 +136,7 @@ public class TelaTutor {
         Label subTitulo = new Label("Alterar Dados do Tutor");
         subTitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;");
 
-        TextField txtBuscarCpf = new TextField(); 
+        TextField txtBuscarCpf = new TextField();
         txtBuscarCpf.setPromptText("Digite o CPF do tutor que deseja alterar...");
         Button btnCarregar = criarBotaoAcao("Carregar Dados", "#F39C12", "#F1C40F");
 
@@ -141,14 +149,15 @@ public class TelaTutor {
 
             if (encontrado != null) {
                 TextField txtNovoNome = new TextField(encontrado.getNome());
-                // CPF fica num campo desativado, pois é a chave, não deve ser alterado levianamente
+                // CPF fica num campo desativado, pois é a chave, não deve ser alterado
+                // levianamente
                 TextField txtCpfTrava = new TextField(encontrado.getCpf());
                 txtCpfTrava.setEditable(false);
                 txtCpfTrava.setStyle("-fx-background-color: #ecf0f1; -fx-text-fill: #7f8c8d;");
-                
+
                 TextField txtNovoTel = new TextField(encontrado.getTelefone());
                 TextField txtNovoEmail = new TextField(encontrado.getEmail());
-                
+
                 Button btnAtualizar = criarBotaoAcao("Salvar Alterações", "#27AE60", "#2ECC71");
                 Label lblMsg = new Label();
 
@@ -156,7 +165,7 @@ public class TelaTutor {
                     encontrado.setNome(txtNovoNome.getText());
                     encontrado.setTelefone(txtNovoTel.getText());
                     encontrado.setEmail(txtNovoEmail.getText());
-                    
+
                     boolean sucesso = dao.alterar(encontrado);
                     if (sucesso) {
                         lblMsg.setText("Dados atualizados com sucesso!");
@@ -168,12 +177,11 @@ public class TelaTutor {
                 });
 
                 painelFormulario.getChildren().addAll(
-                    new Label("Nome:"), txtNovoNome, 
-                    new Label("CPF (Bloqueado):"), txtCpfTrava,
-                    new Label("Telefone:"), txtNovoTel, 
-                    new Label("E-mail:"), txtNovoEmail, 
-                    btnAtualizar, lblMsg
-                );
+                        new Label("Nome:"), txtNovoNome,
+                        new Label("CPF (Bloqueado):"), txtCpfTrava,
+                        new Label("Telefone:"), txtNovoTel,
+                        new Label("E-mail:"), txtNovoEmail,
+                        btnAtualizar, lblMsg);
             } else {
                 Label lblErro = new Label("Tutor não encontrado para edição.");
                 lblErro.setStyle("-fx-text-fill: #C0392B;");
@@ -191,7 +199,7 @@ public class TelaTutor {
         Label subTitulo = new Label("Excluir Tutor do Sistema");
         subTitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #C0392B;");
 
-        TextField txtBuscarCpf = new TextField(); 
+        TextField txtBuscarCpf = new TextField();
         txtBuscarCpf.setPromptText("Digite o CPF para exclusão definitiva...");
         Button btnDeletar = criarBotaoAcao("Excluir Registro", "#C0392B", "#E74C3C");
         Label lblFeedback = new Label();
@@ -199,7 +207,7 @@ public class TelaTutor {
         btnDeletar.setOnAction(e -> {
             String cpfBusca = txtBuscarCpf.getText().trim();
             Tutor encontrado = dao.buscarPorCpf(cpfBusca);
-            
+
             if (encontrado != null) {
                 boolean sucesso = dao.excluir(cpfBusca);
                 if (sucesso) {
@@ -224,7 +232,7 @@ public class TelaTutor {
         Button btn = new Button(texto);
         String estiloNormal = "-fx-background-color: #E1E8ED; -fx-text-fill: #2C3E50; -fx-padding: 6px 12px; -fx-font-weight: bold; -fx-background-radius: 4px;";
         String estiloHover = "-fx-background-color: #74B9FF; -fx-text-fill: white; -fx-padding: 6px 12px; -fx-font-weight: bold; -fx-background-radius: 4px;";
-        
+
         btn.setStyle(estiloNormal);
         btn.setCursor(Cursor.HAND);
         btn.setOnMouseEntered(e -> btn.setStyle(estiloHover));
@@ -234,9 +242,11 @@ public class TelaTutor {
 
     private Button criarBotaoAcao(String texto, String corHexBase, String corHexHover) {
         Button btn = new Button(texto);
-        String base = "-fx-background-color: " + corHexBase + "; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-font-weight: bold; -fx-background-radius: 4px;";
-        String hover = "-fx-background-color: " + corHexHover + "; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-font-weight: bold; -fx-background-radius: 4px;";
-        
+        String base = "-fx-background-color: " + corHexBase
+                + "; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-font-weight: bold; -fx-background-radius: 4px;";
+        String hover = "-fx-background-color: " + corHexHover
+                + "; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-font-weight: bold; -fx-background-radius: 4px;";
+
         btn.setStyle(base);
         btn.setCursor(Cursor.HAND);
         btn.setOnMouseEntered(e -> btn.setStyle(hover));

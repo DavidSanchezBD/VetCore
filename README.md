@@ -24,11 +24,10 @@ Diferente de interfaces tradicionais, o VetCore utiliza o **JavaFX** para propor
 O projeto segue os padrões **MVC (Model-View-Controller)** e **DAO (Data Access Object)** para garantir que a lógica de negócio, a interface e o acesso aos dados permaneçam independentes e organizados:
 
     src/main/java/com/vetcore/
-    ├── model/          # Classes de entidade (Tutor, Animal, Veterinario, Consulta)
+    ├── model/          # Classes de entidade (Tutor, Animal, Veterinario, Consulta e Prescrição)
     ├── dao/            # Camada de persistência (CRUD via JDBC)
     ├── view/           # Telas e componentes JavaFX codificados manualmente
-    ├── controller/     # Lógica de controle e eventos da interface
-    └── util/           # Gestão de conexão (ConexaoBD) e utilitários
+    └── util/           # Gestão de conexão (ConexaoBD)
 
 ## 🚀 Como Executar
 
