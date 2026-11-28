@@ -4,6 +4,15 @@ target/
 # Binarios Java
 *.class
 
+# Dados gerados ao rodar o servidor (configuracao com senha cifrada, chaves e logs)
+config/
+logs/
+dist/config/
+dist/logs/
+
+# Interface web (dependencias do npm; o build fica em vetcore-cliente/src/main/resources/web)
+frontend/node_modules/
+
 # IDEs
 .idea/
 .vscode/

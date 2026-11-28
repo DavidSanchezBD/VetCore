@@ -1,122 +1,104 @@
-# VetCore 🐾
+# VetCore 2.0 🐾
 
-O **VetCore** é um sistema desktop de gestão para clínicas veterinárias desenvolvido em Java, unindo modernidade, performance e robustez técnica. O projeto centraliza o controle de tutores, animais, veterinários, agendamentos de consultas e prescrições médicas em uma interface moderna e intuitiva.
+Sistema de gestão para clínicas veterinárias em **arquitetura cliente-servidor**: agenda com horários livres de cada veterinário, prontuário com linha do tempo, prescrições, chat da equipe em tempo real, controle de usuários e relatórios em texto.
 
-Este software foi desenvolvido como projeto principal da disciplina **Linguagem de Programação I (ECM251)** do **Instituto Mauá de Tecnologia (IMT)**.
+Projeto da disciplina **Linguagem de Programação I (ECM251)** do **Instituto Mauá de Tecnologia**, Prof. Calvetti.
+O **Projeto I** (JavaFX + MySQL) virou o **Projeto II**: cliente e servidor separados, conversando por **Java Sockets cifrados**, com tudo o que vimos no semestre.
 
----
-
-## 🎨 Interface e Experiência do Usuário (JavaFX Manual)
-
-Diferente de interfaces tradicionais, o VetCore utiliza o **JavaFX** para proporcionar uma experiência de usuário fluida e responsiva, com estilos CSS embarcados e micro-animações interativas. 
-
-> [!IMPORTANT]
-> **Rigor Acadêmico (Regra 3.4):** Toda a interface gráfica foi **codificada manualmente em Java puro**. Em conformidade estrita com as restrições pedagógicas do **Prof. Calvetti**, não foi utilizado o *Scene Builder* nem geração automática de arquivos `.fxml`. Cada botão, painel, transição de tela e feedback visual (efeitos de hover, cursor dinâmico e animação mecânica de clique) foi construído por meio de código Java imperativo e propriedades do JavaFX.
+![Painel](docs/capturas/web-painel.jpg)
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Como funciona
 
-- **Linguagem:** Java (JDK 17+)
-- **Interface Gráfica:** JavaFX (Construção 100% via código)
-- **Estilização:** CSS inline e dinâmico via JavaFX
-- **Banco de Dados:** MySQL 8.0+
-- **Persistência de Dados:** JDBC (Java Database Connectivity)
-- **Gerenciamento de Dependências:** Maven
-
----
-
-## 📋 Módulos do Sistema
-
-O sistema é dividido em quatro áreas principais acessíveis pelo menu lateral:
-
-1. **Dashboard (Home)**: Tela de boas-vindas com o painel central dinâmico.
-2. **Tutores (Clientes)**:
-   - Cadastro de novos tutores (Nome, CPF, Telefone, E-mail).
-   - Busca/Consulta de cadastro por CPF.
-   - Alteração de dados cadastrais (com CPF protegido/travado para integridade).
-   - Exclusão de tutor (com validação de integridade referencial no banco).
-3. **Pacientes (Animais)**:
-   - Cadastro de animais vinculados ao ID de um tutor (Nome, Espécie, Raça, Peso, Data de Nascimento).
-   - Consulta de prontuário e histórico clínico por CPF do tutor.
-   - Apresentação em formato de acordeão (*Accordion*) com ícones temáticos (🐶/🐱) conforme a espécie do paciente.
-   - Registro de novas consultas em tempo real para cada animal.
-   - Visualização do histórico detalhado de consultas (Data/Hora, Veterinário Responsável, Diagnóstico e Observações).
-   - Prescrição de medicamentos associados a cada consulta (Medicamento, Posologia e Duração), permitindo adição e remoção inline.
-   - Alteração de dados do paciente e exclusão segura.
-4. **Corpo Clínico (Veterinários)**:
-   - Cadastro de veterinários (Nome, CRMV, Especialidade).
-   - Consulta detalhada por CRMV.
-   - Alteração e atualização da ficha cadastral.
-   - Exclusão de profissionais (protegida caso possuam consultas registradas).
-
----
-
-## 🏗️ Arquitetura e Organização do Código
-
-O projeto segue estritamente os padrões **MVC (Model-View-Controller)** e **DAO (Data Access Object)**, garantindo separação clara de responsabilidades, facilidade de manutenção e modularidade:
-
-```
-src/main/java/com/vetcore/
-├── model/          # Entidades do sistema (Tutor, Animal, Veterinario, Consulta, Prescricao)
-├── dao/            # Camada de Persistência (CRUD e queries SQL via JDBC)
-├── view/           # Telas e componentes visuais do JavaFX codificados manualmente
-├── util/           # Utilitários e gestão de conexão com banco de dados (ConexaoBD)
-├── Main.java       # Ponto de entrada padrão da aplicação JavaFX
-└── AppLauncher.java# Wrapper para inicialização livre de erros de classpath do JavaFX
+```mermaid
+graph LR
+    N["Navegador<br/>(interface React)"] -- "HTTP local<br/>127.0.0.1" --> C["VetCore Cliente<br/>(Java + Swing)"]
+    C -- "Socket TCP<br/>RSA-2048 + AES-128 + CRC-8" --> S["VetCore Servidor<br/>(Java, 1 thread por cliente,<br/>painel Swing)"]
+    S -- "JDBC" --> B[("MySQL<br/>vetcore_db")]
 ```
 
----
-
-## 🗄️ Modelo de Banco de Dados
-
-O banco de dados relacional `vetcore_db` possui a seguinte estrutura de tabelas e relacionamentos:
-
-| Tabela | Descrição | Relacionamentos / Chaves Estrangeiras |
-| :--- | :--- | :--- |
-| `tutor` | Cadastro dos donos dos animais | - |
-| `animal` | Registro dos pacientes | `tutor_id` → `tutor(id)` (Muitos para Um) |
-| `veterinario` | Cadastro dos médicos veterinários | - |
-| `consulta` | Registro das consultas médicas | `animal_id` → `animal(id)`, `veterinario_id` → `veterinario(id)` |
-| `prescricao` | Receitas e medicamentos da consulta | `consulta_id` → `consulta(id)` (Cascade/Exclusão via App) |
+1. O **servidor** (Java) fica escutando numa porta (padrão 5050). Cada cliente que conecta ganha uma **thread** própria. Ele é o único que fala com o **MySQL**, via **JDBC**.
+2. O **cliente** (Java) abre uma janela Swing, conecta no servidor e faz o **aperto de mão criptografado**: recebe a chave pública **RSA** do servidor, sorteia uma chave **AES** de sessão e manda cifrada. A partir daí toda mensagem vai cifrada em AES, com um byte de **CRC-8** para detectar corrupção.
+3. Para a tela, o cliente sobe uma **ponte HTTP local** (só `127.0.0.1`) e abre a interface no navegador em modo aplicativo. A interface é **React**; todo pedido dela passa pelo cliente Java e segue pelo socket.
+4. Eventos do servidor (mensagem de chat, aviso do administrador, "alguém alterou um tutor") chegam em **tempo real** em todos os clientes abertos.
 
 ---
 
-## 🚀 Como Executar o Projeto
+## Requisitos do Projeto II
 
-### Pré-requisitos
-- **Java JDK 17** ou superior instalado e configurado nas variáveis de ambiente.
-- **Maven** instalado (ou integrado na IDE de preferência, como VS Code ou IntelliJ).
-- **MySQL Server** (Porta padrão `3306`) ativo localmente.
+Mapa completo, com arquivo e classe de cada item: **[REQUISITOS.md](REQUISITOS.md)**.
 
-### Passo a Passo
+| Item | Onde está |
+|---|---|
+| 3.1 Java no cliente e no servidor | `vetcore-cliente` e `vetcore-servidor` |
+| 3.2 / 3.6 MySQL via JDBC | `ConexaoBD`, DAOs em `servidor/dao` |
+| 3.7 / 3.8 GUI codificada à mão | `TelaServidor`, `TelaCliente`, `DialogoBanco` (Swing, sem GUI Builder) + interface web |
+| 3.9 JTable, JComboBox, JMenu, diálogos | painel do servidor (`TelaServidor`) |
+| 3.10 Senhas e datas | `Senhas` (PBKDF2, bloqueio, regras), `Datas` (agenda, idade, `Period`) |
+| 3.11 Internacionalização (5 idiomas) | `Idioma` / `IdiomaCliente` + `ResourceBundle` pt_BR, en_US, es_ES, fr_FR, it_IT |
+| 3.12 Arquivos texto | configuração, auditoria diária, preferências, relatórios `.txt` |
+| 3.13 Criptografia | `CryptoRSA`, `CryptoAES`, `Checksum` (CRC-8) |
+| 3.14 Sockets + threads | `ServidorVetCore`, `AtendenteCliente`, `ConexaoServidor`, `CanalSeguro` |
+| Extra: TDD (aula 19) | 30 testes JUnit 5 nos três módulos |
 
-1. **Clonar o Repositório**:
-   ```bash
-   git clone https://github.com/DavidSanchezBD/VetCore.git
-   cd VetCore
-   ```
+---
 
-2. **Configurar o Banco de Dados**:
-   - Execute o script SQL localizado em [database/schema.sql](file:///c:/Users/David/OneDrive/Documentos/GitHub/VetCore/database/schema.sql) no seu cliente MySQL de preferência (MySQL Workbench, DBeaver, prompt de comando, etc.).
-   - Este script criará o banco `vetcore_db` e todas as tabelas necessárias.
+## Como rodar
 
-3. **Ajustar as Credenciais do Banco**:
-   - Abra a classe de conexão [ConexaoBD.java](file:///c:/Users/David/OneDrive/Documentos/GitHub/VetCore/src/main/java/com/vetcore/util/ConexaoBD.java).
-   - Altere as constantes `USER` e `PASS` para corresponder ao seu usuário e senha local do MySQL:
-     ```java
-     private static final String USER = "seu_usuario";
-     private static final String PASS = "sua_senha";
-     ```
+**Pré-requisitos:** Java 17 ou mais novo e MySQL 8 rodando. Não precisa criar o banco: o servidor cria o `vetcore_db`, as tabelas e dados de demonstração na primeira vez.
 
-4. **Compilar e Executar a Aplicação**:
-   Use o Maven para baixar as dependências e iniciar o ciclo de vida do JavaFX:
-   ```bash
-   mvn clean javafx:run
-   ```
+1. **Servidor:** dê dois cliques em `iniciar-servidor.bat` (ou `java -jar dist/VetCore-Servidor.jar`).
+   Na primeira vez ele avisa que não conectou no MySQL e abre a tela **Banco de dados → Configurar conexão** para você digitar usuário e senha. A senha é gravada **cifrada com AES** em `dist/config/servidor.txt`.
+2. **Cliente:** dê dois cliques em `iniciar-cliente.bat` (ou `java -jar dist/VetCore-Cliente.jar`), confira o endereço do servidor e clique em **Conectar e abrir**.
+   Em outro computador da rede, troque `localhost` pelo IP da máquina do servidor.
+3. Entre com um dos usuários de demonstração:
 
-## 👥 Desenvolvedores
+| Usuário | Senha | Perfil |
+|---|---|---|
+| `admin` | `Admin@2026` | Administrador (tudo, inclusive usuários) |
+| `kaua` | `Vet@2026` | Veterinário (diagnóstico e receitas) |
+| `david` | `Vet@2026` | Veterinário |
+| `mateus` | `Vet@2026` | Recepção (cadastros e agenda) |
 
-* **David Sanchez Bittencourt Daniel**
-* **Mateus Yuji Ohira**
-* **Kauã Bueno Marcatto Ortega**
+> Troque a senha do `admin` em **Configurações** depois do primeiro acesso. Para ver o tempo real, abra dois clientes (um como `mateus`, outro como `kaua`) e mande uma mensagem no **Chat da equipe**.
+
+**Servidor sem janela (nuvem ou máquina virtual):** `java -jar VetCore-Servidor.jar --console --porta=5050`
+
+### Compilar do zero
+
+`compilar.bat` faz tudo: build da interface (`npm run build`), compila os três módulos com Maven, roda os testes e gera os jars em `dist/`.
+Manualmente: `cd frontend && npm install && npm run build`, depois `mvn package` na raiz.
+
+---
+
+## Organização
+
+```
+VetCore/
+├── vetcore-comum/       protocolo (Mensagem), CanalSeguro, CryptoRSA, CryptoAES, Checksum + testes
+├── vetcore-servidor/    ServidorApp, rede (ServidorVetCore, AtendenteCliente), Despachante,
+│                        DAOs (JDBC), modelo, Senhas, Datas, Auditoria, painel Swing, i18n
+├── vetcore-cliente/     ClienteApp, TelaCliente (Swing), ConexaoServidor, PonteHttp, Json,
+│                        Preferencias, Exportador, i18n (textos da interface nos 5 idiomas)
+├── frontend/            código da interface React (Vite); o build vai para dentro do cliente
+├── database/schema.sql  esquema do banco (o servidor aplica sozinho)
+├── dist/                VetCore-Servidor.jar e VetCore-Cliente.jar prontos
+└── docs/capturas/       telas do sistema
+```
+
+O antigo `src/` (JavaFX do Projeto I) não faz parte do build novo e pode ser apagado; ele continua no histórico do git.
+
+## Segurança (resumo)
+
+- Senhas com **PBKDF2-HMAC-SHA256** (120 mil iterações, sal aleatório). O banco nunca guarda a senha.
+- **5 tentativas erradas** bloqueiam a conta por 5 minutos; cada erro também atrasa a resposta.
+- Canal **RSA-2048 (OAEP) + AES-128-CBC** com IV aleatório por mensagem, **CRC-8** por quadro e filtro de desserialização (só classes conhecidas).
+- A ponte local só aceita `127.0.0.1`, confere o cabeçalho `Host` e exige `X-VetCore` (bloqueia CSRF e DNS rebinding).
+- Perfis com permissões diferentes, conferidas no servidor. Tudo fica registrado na auditoria (`logs/auditoria-AAAA-MM-DD.txt`).
+
+## Desenvolvedores
+
+- **David Sanchez Bittencourt Daniel**
+- **Kauã Bueno Marcatto Ortega**
+- **Mateus Yuji Ohira**
