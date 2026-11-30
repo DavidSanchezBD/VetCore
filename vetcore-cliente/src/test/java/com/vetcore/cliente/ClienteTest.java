@@ -2,9 +2,8 @@ package com.vetcore.cliente;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.vetcore.cliente.web.Json;
+import com.vetcore.cliente.ui.DadosMapa;
 import java.io.File;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,7 +13,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Testes do cliente: traducoes, JSON e preferencias em arquivo texto. */
+/** Testes do cliente Swing: traducoes nos 5 idiomas, datas localizadas, DadosMapa e preferencias. */
 class ClienteTest
 {
     @Test
@@ -34,29 +33,40 @@ class ClienteTest
     }
 
     @Test
-    void traducaoComParametroEApostrofo()
-    {   IdiomaCliente.setIdioma(new Locale("en", "US"));
-        assertEquals("Connected to 10.0.0.5:5050", IdiomaCliente.get("launcher.status.conectado", "10.0.0.5:5050"));
-        IdiomaCliente.setIdioma(new Locale("fr", "FR"));
-        assertTrue(IdiomaCliente.get("launcher.confirmaSair").contains("L'interface"));
-        IdiomaCliente.setIdioma(new Locale("pt", "BR"));
-        assertEquals("Desconectado", IdiomaCliente.get("launcher.status.desconectado"));
+    void traducaoComParametroDatasEListener()
+    {   int[] chamadas = { 0 };
+        Runnable listener = () -> chamadas[0]++;
+        IdiomaCliente.aoMudar(listener);
+        try
+        {   IdiomaCliente.setIdioma(new Locale("en", "US"));
+            assertEquals("Connected to 10.0.0.5:5050", IdiomaCliente.get("launcher.status.conectado", "10.0.0.5:5050"));
+            assertFalse(IdiomaCliente.dataHora("2026-12-01T07:40").isBlank());
+
+            IdiomaCliente.setIdioma(new Locale("fr", "FR"));
+            assertTrue(IdiomaCliente.get("launcher.sobre").contains("Java Swing"));
+
+            IdiomaCliente.setIdioma(new Locale("pt", "BR"));
+            assertEquals("Desconectado", IdiomaCliente.get("launcher.status.desconectado"));
+            assertEquals(3, chamadas[0]);
+        }
+        finally
+        {   IdiomaCliente.removerOuvinte(listener);
+        }
     }
 
     @Test
-    void jsonEscapaTextoEConverteEstruturas()
+    void dadosMapaLeCamposComSeguranca()
     {   Map<String, Object> m = new LinkedHashMap<>();
-        m.put("nome", "Thor \"o grande\"\n<b>");
-        m.put("idade", 4);
+        m.put("nome", "Thor");
+        m.put("id", 42);
         m.put("peso", 32.5);
         m.put("ativo", true);
-        m.put("nada", null);
-        List<Object> l = new ArrayList<>();
-        l.add(1);
-        l.add("dois");
-        m.put("lista", l);
-        assertEquals("{\"nome\":\"Thor \\\"o grande\\\"\\n\\u003cb>\",\"idade\":4,\"peso\":32.5,\"ativo\":true,\"nada\":null,\"lista\":[1,\"dois\"]}",
-                     Json.de(m));
+        assertEquals("Thor", DadosMapa.str(m, "nome"));
+        assertEquals("", DadosMapa.str(m, "inexistente"));
+        assertEquals(42, DadosMapa.inteiro(m, "id"));
+        assertEquals(32.5, DadosMapa.real(m, "peso"), 0.001);
+        assertTrue(DadosMapa.bool(m, "ativo"));
+        assertEquals(1, DadosMapa.listaMapas(List.of(m)).size());
     }
 
     @TempDir
@@ -68,9 +78,11 @@ class ClienteTest
         Preferencias p = new Preferencias(f);
         p.set("servidor.host", "192.168.0.10");
         p.set("servidor.porta", "6000");
+        p.set("tema", "claro");
         Preferencias lida = new Preferencias(f);
         assertEquals("192.168.0.10", lida.get("servidor.host"));
         assertEquals(6000, lida.getPorta());
         assertEquals("pt_BR", lida.get("idioma"));
+        assertEquals("claro", lida.get("tema"));
     }
 }

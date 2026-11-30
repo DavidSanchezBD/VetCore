@@ -1,24 +1,18 @@
 @echo off
-REM Recompila tudo: interface web (React) + os 3 modulos Java, roda os testes JUnit
+REM Compila os 3 modulos Java (100% Java + Swing), roda os testes JUnit 5
 REM e gera dist\VetCore-Servidor.jar e dist\VetCore-Cliente.jar.
-REM Precisa de: Node.js (npm), JDK 17+ e Maven (o do NetBeans serve).
+REM Precisa apenas de: JDK 17+ e Maven (o do NetBeans tambem serve).
 cd /d "%~dp0"
 
-echo [1/2] Interface web...
-pushd frontend
-if not exist node_modules call npm install
-call npm run build || goto erro
-popd
-
-echo [2/2] Java (Maven)...
+echo Compilando VetCore 2.0 (Java 17 + Maven)...
 where mvn >nul 2>nul
 if %errorlevel%==0 (
-    call mvn -B package || goto erro
+    call mvn -B clean package || goto erro
 ) else (
-    call "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd" -B package || goto erro
+    call "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd" -B clean package || goto erro
 )
 echo.
-echo Pronto! Jars em dist\
+echo Pronto! Jars gerados em dist\VetCore-Servidor.jar e dist\VetCore-Cliente.jar
 goto fim
 
 :erro

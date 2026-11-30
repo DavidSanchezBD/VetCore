@@ -1,5 +1,6 @@
 package com.vetcore.servidor.gui;
 
+import com.vetcore.comum.ui.Icones;
 import com.vetcore.servidor.Configuracao;
 import com.vetcore.servidor.Idioma;
 import com.vetcore.servidor.bd.ConexaoBD;
@@ -73,7 +74,8 @@ public class DialogoBanco extends JDialog
 
         JPanel raiz = new JPanel(new BorderLayout(10, 10));
         raiz.setBorder(BorderFactory.createEmptyBorder(14, 14, 10, 14));
-        JLabel dica = new JLabel("<html>" + Idioma.get("banco.dica") + "</html>");
+        JLabel dica = new JLabel("<html>" + Idioma.get("banco.dica") + "</html>", Icones.carregar("banco"), JLabel.LEFT);
+        dica.setIconTextGap(10);
         dica.setForeground(new Color(90, 90, 110));
         raiz.add(dica, BorderLayout.NORTH);
         raiz.add(campos, BorderLayout.CENTER);

@@ -1,11 +1,11 @@
-# VetCore 2.0 🐾
+# VetCore 2.0
 
-Sistema de gestão para clínicas veterinárias em **arquitetura cliente-servidor**: agenda com horários livres de cada veterinário, prontuário com linha do tempo, prescrições, chat da equipe em tempo real, controle de usuários e relatórios em texto.
+Sistema de gestão para clínicas veterinárias em **arquitetura cliente-servidor 100% Java (Java Swing + Java Sockets + JDBC/MySQL)**: agenda com grade de horários livres por veterinário, prontuário com histórico clínico, prescrições, chat da equipe em tempo real, controle de usuários por perfil, tema claro/escuro, 5 idiomas ao vivo e relatórios em texto.
 
-Projeto da disciplina **Linguagem de Programação I (ECM251)** do **Instituto Mauá de Tecnologia**, Prof. Calvetti.
-O **Projeto I** (JavaFX + MySQL) virou o **Projeto II**: cliente e servidor separados, conversando por **Java Sockets cifrados**, com tudo o que vimos no semestre.
+Projeto da disciplina **Linguagens de Programação I (ECM251)** do **Instituto Mauá de Tecnologia**, Prof. Robson Calvetti.
+O **Projeto I** evoluiu para o **Projeto II**: aplicativo **Cliente** e aplicativo **Servidor** separados, ambos **100% em Java 17 com interfaces Swing codificadas à mão** (sem GUI Builder), conversando por **Java Sockets cifrados**, reunindo todos os conteúdos vistos no semestre.
 
-![Painel](docs/capturas/web-painel.jpg)
+![Painel do VetCore Cliente (Java Swing)](docs/capturas/cliente-painel.png)
 
 ---
 
@@ -13,62 +13,86 @@ O **Projeto I** (JavaFX + MySQL) virou o **Projeto II**: cliente e servidor sepa
 
 ```mermaid
 graph LR
-    N["Navegador<br/>(interface React)"] -- "HTTP local<br/>127.0.0.1" --> C["VetCore Cliente<br/>(Java + Swing)"]
-    C -- "Socket TCP<br/>RSA-2048 + AES-128 + CRC-8" --> S["VetCore Servidor<br/>(Java, 1 thread por cliente,<br/>painel Swing)"]
-    S -- "JDBC" --> B[("MySQL<br/>vetcore_db")]
+    C["VetCore Cliente<br/>(100% Java Swing + ImageIcon)"] <-->|"Socket TCP bidirecional<br/>RSA-2048 + AES-128 + CRC-8"| S["VetCore Servidor<br/>(Java, 1 thread por cliente,<br/>painel Swing ou --console)"]
+    S <-->|"JDBC (mysql-connector-j)"| B[("MySQL 8<br/>vetcore_db")]
 ```
 
-1. O **servidor** (Java) fica escutando numa porta (padrão 5050). Cada cliente que conecta ganha uma **thread** própria. Ele é o único que fala com o **MySQL**, via **JDBC**.
-2. O **cliente** (Java) abre uma janela Swing, conecta no servidor e faz o **aperto de mão criptografado**: recebe a chave pública **RSA** do servidor, sorteia uma chave **AES** de sessão e manda cifrada. A partir daí toda mensagem vai cifrada em AES, com um byte de **CRC-8** para detectar corrupção.
-3. Para a tela, o cliente sobe uma **ponte HTTP local** (só `127.0.0.1`) e abre a interface no navegador em modo aplicativo. A interface é **React**; todo pedido dela passa pelo cliente Java e segue pelo socket.
-4. Eventos do servidor (mensagem de chat, aviso do administrador, "alguém alterou um tutor") chegam em **tempo real** em todos os clientes abertos.
+1. O **servidor** (`vetcore-servidor`) escuta em uma porta TCP (padrão `5050`). Cada cliente conectado ganha uma **thread** própria (`AtendenteCliente`). Ele é o único aplicativo que conversa com o **MySQL** via **JDBC**.
+2. O **cliente** (`vetcore-cliente`) abre a interface desktop **100% em Java Swing** (`TelaPrincipalCliente`), realiza o **aperto de mão criptografado** (recebe a chave pública **RSA-2048** do servidor, gera uma chave de sessão **AES-128** e envia cifrada com OAEP) e troca todas as mensagens cifradas em AES-128-CBC com IV aleatório e **CRC-8** de integridade.
+3. Eventos do servidor (mensagens do chat da equipe, avisos do administrador, usuários online e atualizações em tempo real de cadastros/agenda) chegam instantaneamente em todos os clientes abertos.
 
 ---
 
 ## Requisitos do Projeto II
 
-Mapa completo, com arquivo e classe de cada item: **[REQUISITOS.md](REQUISITOS.md)**.
+Mapa detalhado com arquivo e classe de cada item: **[REQUISITOS.md](REQUISITOS.md)**.
 
 | Item | Onde está |
 |---|---|
-| 3.1 Java no cliente e no servidor | `vetcore-cliente` e `vetcore-servidor` |
-| 3.2 / 3.6 MySQL via JDBC | `ConexaoBD`, DAOs em `servidor/dao` |
-| 3.7 / 3.8 GUI codificada à mão | `TelaServidor`, `TelaCliente`, `DialogoBanco` (Swing, sem GUI Builder) + interface web |
-| 3.9 JTable, JComboBox, JMenu, diálogos | painel do servidor (`TelaServidor`) |
-| 3.10 Senhas e datas | `Senhas` (PBKDF2, bloqueio, regras), `Datas` (agenda, idade, `Period`) |
-| 3.11 Internacionalização (5 idiomas) | `Idioma` / `IdiomaCliente` + `ResourceBundle` pt_BR, en_US, es_ES, fr_FR, it_IT |
-| 3.12 Arquivos texto | configuração, auditoria diária, preferências, relatórios `.txt` |
-| 3.13 Criptografia | `CryptoRSA`, `CryptoAES`, `Checksum` (CRC-8) |
-| 3.14 Sockets + threads | `ServidorVetCore`, `AtendenteCliente`, `ConexaoServidor`, `CanalSeguro` |
-| Extra: TDD (aula 19) | 30 testes JUnit 5 nos três módulos |
+| 3.1 Java no cliente e no servidor | `vetcore-comum`, `vetcore-cliente` e `vetcore-servidor` (100% Java 17) |
+| 3.2 / 3.6 MySQL via JDBC | `ConexaoBD`, `InicializadorBD`, 8 DAOs em `servidor/dao` |
+| 3.3 / 3.4 / 3.5 Execução distribuída | Cliente local, Servidor local ou remoto (`--console`), MySQL configurável |
+| 3.7 / 3.8 GUI codificada à mão | Cliente Swing completo (`cliente/ui/*`) e painel do servidor (`TelaServidor`, `DialogoBanco`), sem GUI Builder |
+| 3.9 `JTable`, `JComboBox`, `JMenu`, diálogos | Em ambos os aplicativos (`TelaServidor` e `TelaPrincipalCliente` + módulos) |
+| 3.10 Ícones, senhas e datas (TP14) | `Icones` (25 `ImageIcon` PNG), `JPasswordField` + `Senhas` (PBKDF2, bloqueio, força), `Datas` (`java.time` + `DateFormat`/`Locale`) |
+| 3.11 Internacionalização (5 idiomas) | `Idioma`, `IdiomaCliente` e `Relatorios` com `Locale` + `ResourceBundle` (`pt_BR`, `en_US`, `es_ES`, `fr_FR`, `it_IT`) |
+| 3.12 Arquivos texto | Configuração (`servidor.txt`), auditoria diária, preferências (`~/.vetcore/cliente.txt`) e relatórios `.txt` |
+| 3.13 Criptografia | `CryptoRSA` (RSA-2048 OAEP), `CryptoAES` (AES-128-CBC + IV aleatório), `Checksum` (soma/complemento de 2 e CRC-8) |
+| 3.14 Sockets + threads | `ServidorVetCore`, `AtendenteCliente`, `ConexaoServidor`, `CanalSeguro` (bidirecional + push) |
+| Extra: TDD com JUnit 5 (TP18/19) | 32 testes unitários nos três módulos (`mvn test`) |
+
+---
+
+## Segurança (resumo)
+
+- **Senhas:** armazenadas com **PBKDF2-HMAC-SHA256** (120.000 iterações e sal aleatório de 16 bytes) e leitura em `char[]` zerado da memória (`JPasswordField`).
+- **Proteção contra força bruta:** 5 tentativas incorretas bloqueiam a conta por 5 minutos, com atraso progressivo por erro.
+- **Canal de rede cifrado:** aperto de mão **RSA-2048 (OAEP-SHA256)** seguido de sessão **AES-128-CBC** com IV aleatório por mensagem, **CRC-8** de integridade e `ObjectInputFilter` contra desserialização arbitrária.
+- **Controle de acesso (RBAC):** permissões por perfil (`ADMIN`, `VETERINARIO`, `RECEPCAO`) validadas no servidor e registradas na auditoria diária (`logs/auditoria-AAAA-MM-DD.txt`).
+- **Configuração segura:** a senha do MySQL é salva cifrada com AES em `dist/config/servidor.txt`.
 
 ---
 
 ## Como rodar
 
-**Pré-requisitos:** Java 17 ou mais novo e MySQL 8 rodando. Não precisa criar o banco: o servidor cria o `vetcore_db`, as tabelas e dados de demonstração na primeira vez.
+**Pré-requisitos:** apenas **Java 17+** e **MySQL 8** rodando. Não é preciso criar o banco manualmente: o servidor cria `vetcore_db`, as tabelas e os dados de demonstração na primeira execução.
 
 1. **Servidor:** dê dois cliques em `iniciar-servidor.bat` (ou `java -jar dist/VetCore-Servidor.jar`).
-   Na primeira vez ele avisa que não conectou no MySQL e abre a tela **Banco de dados → Configurar conexão** para você digitar usuário e senha. A senha é gravada **cifrada com AES** em `dist/config/servidor.txt`.
-2. **Cliente:** dê dois cliques em `iniciar-cliente.bat` (ou `java -jar dist/VetCore-Cliente.jar`), confira o endereço do servidor e clique em **Conectar e abrir**.
-   Em outro computador da rede, troque `localhost` pelo IP da máquina do servidor.
-3. Entre com um dos usuários de demonstração:
+   Na primeira execução, se não conectar ao MySQL com os padrões, abra **Banco de dados → Configurar conexão** e informe usuário e senha. A senha é gravada **cifrada com AES** em `dist/config/servidor.txt`.
+2. **Cliente:** dê dois cliques em `iniciar-cliente.bat` (ou `java -jar dist/VetCore-Cliente.jar`), informe o host/porta do servidor (padrão `localhost:5050`), clique em **Conectar** e entre com um dos usuários de demonstração:
 
 | Usuário | Senha | Perfil |
 |---|---|---|
-| `admin` | `Admin@2026` | Administrador (tudo, inclusive usuários) |
-| `kaua` | `Vet@2026` | Veterinário (diagnóstico e receitas) |
+| `admin` | `Admin@2026` | Administrador (todos os módulos, inclusive Usuários e Veterinários) |
+| `kaua` | `Vet@2026` | Veterinário (atendimento clínico, diagnóstico e prescrições) |
 | `david` | `Vet@2026` | Veterinário |
-| `mateus` | `Vet@2026` | Recepção (cadastros e agenda) |
+| `mateus` | `Vet@2026` | Recepção (cadastros e agenda, sem diagnóstico/prescrição) |
 
-> Troque a senha do `admin` em **Configurações** depois do primeiro acesso. Para ver o tempo real, abra dois clientes (um como `mateus`, outro como `kaua`) e mande uma mensagem no **Chat da equipe**.
+**Servidor sem janela (VM ou nuvem):** `java -jar dist/VetCore-Servidor.jar --console --porta=5050`
 
-**Servidor sem janela (nuvem ou máquina virtual):** `java -jar VetCore-Servidor.jar --console --porta=5050`
+### Compilar e testar do zero
 
-### Compilar do zero
+Execute `compilar.bat` (ou `mvn -B clean package` na raiz). O Maven compila os três módulos, executa todos os **32 testes JUnit 5** e gera `dist/VetCore-Servidor.jar` e `dist/VetCore-Cliente.jar`.
 
-`compilar.bat` faz tudo: build da interface (`npm run build`), compila os três módulos com Maven, roda os testes e gera os jars em `dist/`.
-Manualmente: `cd frontend && npm install && npm run build`, depois `mvn package` na raiz.
+---
+
+## Capturas de tela
+
+| Login e handshake cifrado | Agenda com filtros e cores |
+|---|---|
+| ![Login](docs/capturas/cliente-login.png) | ![Agenda](docs/capturas/cliente-agenda.png) |
+
+| Tema claro (Pacientes) | Troca de idioma ao vivo (English) |
+|---|---|
+| ![Tema claro](docs/capturas/cliente-pacientes-claro.png) | ![Idioma inglês](docs/capturas/cliente-tutores-en.png) |
+
+| Chat da equipe em tempo real | Painel do Servidor (clientes conectados) |
+|---|---|
+| ![Chat](docs/capturas/cliente-chat.png) | ![Servidor clientes](docs/capturas/servidor-clientes.png) |
+
+| Painel do Servidor — Auditoria em italiano (`it_IT`) |
+|---|
+| ![Auditoria em italiano](docs/capturas/servidor-auditoria-it.png) |
 
 ---
 
@@ -76,26 +100,18 @@ Manualmente: `cd frontend && npm install && npm run build`, depois `mvn package`
 
 ```
 VetCore/
-├── vetcore-comum/       protocolo (Mensagem), CanalSeguro, CryptoRSA, CryptoAES, Checksum + testes
-├── vetcore-servidor/    ServidorApp, rede (ServidorVetCore, AtendenteCliente), Despachante,
-│                        DAOs (JDBC), modelo, Senhas, Datas, Auditoria, painel Swing, i18n
-├── vetcore-cliente/     ClienteApp, TelaCliente (Swing), ConexaoServidor, PonteHttp, Json,
-│                        Preferencias, Exportador, i18n (textos da interface nos 5 idiomas)
-├── frontend/            código da interface React (Vite); o build vai para dentro do cliente
-├── database/schema.sql  esquema do banco (o servidor aplica sozinho)
+├── vetcore-comum/       Protocolo (Mensagem), CanalSeguro, CryptoRSA, CryptoAES, Checksum, Icones (25 PNGs) + testes
+├── vetcore-servidor/    ServidorApp, ServidorVetCore, AtendenteCliente, Despachante (31 comandos),
+│                        DAOs (JDBC), modelo, Senhas, Datas, Relatorios (5 idiomas), Auditoria, TelaServidor (Swing)
+├── vetcore-cliente/     ClienteApp, ConexaoServidor, IdiomaCliente (5 idiomas), Preferencias, Exportador,
+│                        ui/ (TelaPrincipalCliente + 8 módulos + diálogos + Tema Claro/Escuro)
+├── database/schema.sql  Esquema do banco MySQL (7 tabelas)
 ├── dist/                VetCore-Servidor.jar e VetCore-Cliente.jar prontos
-└── docs/capturas/       telas do sistema
+├── docs/capturas/       Capturas das telas do sistema
+├── README.md            Documentação principal do repositório
+├── REQUISITOS.md        Mapa completo de atendimento aos requisitos (3.1 a 3.14 + TDD)
+└── MUDANCAS.md          Resumo da evolução Projeto I → Projeto II
 ```
-
-O antigo `src/` (JavaFX do Projeto I) não faz parte do build novo e pode ser apagado; ele continua no histórico do git.
-
-## Segurança (resumo)
-
-- Senhas com **PBKDF2-HMAC-SHA256** (120 mil iterações, sal aleatório). O banco nunca guarda a senha.
-- **5 tentativas erradas** bloqueiam a conta por 5 minutos; cada erro também atrasa a resposta.
-- Canal **RSA-2048 (OAEP) + AES-128-CBC** com IV aleatório por mensagem, **CRC-8** por quadro e filtro de desserialização (só classes conhecidas).
-- A ponte local só aceita `127.0.0.1`, confere o cabeçalho `Host` e exige `X-VetCore` (bloqueia CSRF e DNS rebinding).
-- Perfis com permissões diferentes, conferidas no servidor. Tudo fica registrado na auditoria (`logs/auditoria-AAAA-MM-DD.txt`).
 
 ## Desenvolvedores
 

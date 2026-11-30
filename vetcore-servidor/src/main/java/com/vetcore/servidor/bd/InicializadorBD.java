@@ -61,8 +61,8 @@ public final class InicializadorBD
     {   try (InputStream in = InicializadorBD.class.getResourceAsStream("/db/schema.sql"))
         {   if (in == null)
                 throw new IOException("schema.sql nao encontrado no jar");
-            Scanner sc = new Scanner(in, StandardCharsets.UTF_8).useDelimiter(";");
-            try (Statement st = c.createStatement())
+            try (Scanner sc = new Scanner(in, StandardCharsets.UTF_8).useDelimiter(";");
+                 Statement st = c.createStatement())
             {   while (sc.hasNext())
                 {   String cmd = removeComentarios(sc.next()).trim();
                     if (!cmd.isEmpty())

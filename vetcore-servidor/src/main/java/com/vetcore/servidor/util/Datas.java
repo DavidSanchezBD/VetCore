@@ -1,14 +1,17 @@
 package com.vetcore.servidor.util;
 
+import java.text.DateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Period;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -61,7 +64,24 @@ public final class Datas
 
     /** Data/hora por extenso no idioma escolhido (FormatStyle + Locale, como no slide). */
     public static String porExtenso(LocalDateTime d, Locale l)
-    {   return d.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(l));
+    {   if (d == null)
+            return "-";
+        return d.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(l));
+    }
+
+    /** Data por extenso no idioma escolhido (LocalDate + Locale). */
+    public static String dataPorExtenso(LocalDate d, Locale l)
+    {   if (d == null)
+            return "-";
+        return d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(l));
+    }
+
+    /** Formatacao com DateFormat + Locale (aula 14) para interoperabilidade com java.util.Date. */
+    public static String formatarComDateFormat(LocalDateTime d, Locale l)
+    {   if (d == null)
+            return "-";
+        Date data = Date.from(d.atZone(ZoneId.systemDefault()).toInstant());
+        return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, l).format(data);
     }
 
     // ----------------------------------------------------------- idade

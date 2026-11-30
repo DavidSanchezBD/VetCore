@@ -3,6 +3,7 @@ package com.vetcore.servidor.gui;
 import com.vetcore.comum.Mensagem;
 import com.vetcore.comum.Protocolo;
 import com.vetcore.comum.cripto.CryptoRSA;
+import com.vetcore.comum.ui.Icones;
 import com.vetcore.servidor.Configuracao;
 import com.vetcore.servidor.Idioma;
 import com.vetcore.servidor.bd.ConexaoBD;
@@ -20,7 +21,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -118,6 +119,7 @@ public class TelaServidor extends JFrame
     {   this.servidor = servidor;
         this.config = config;
 
+        setIconImage(Icones.imagem("app"));
         setJMenuBar(criaMenu());
         JPanel raiz = new JPanel(new BorderLayout());
         raiz.add(criaCabecalho(), BorderLayout.NORTH);
@@ -155,9 +157,12 @@ public class TelaServidor extends JFrame
     {   JMenuBar barra = new JMenuBar();
 
         menuServidor.setMnemonic(KeyEvent.VK_S);
-        itemIniciar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, ActionEvent.CTRL_MASK));
-        itemParar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
-        itemSair.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
+        itemIniciar.setIcon(Icones.carregar("iniciar"));
+        itemParar.setIcon(Icones.carregar("parar"));
+        itemSair.setIcon(Icones.carregar("sair"));
+        itemIniciar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
+        itemParar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK));
+        itemSair.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
         itemIniciar.addActionListener(e -> iniciar());
         itemParar.addActionListener(e -> parar());
         itemSair.addActionListener(e -> sair());
@@ -167,20 +172,24 @@ public class TelaServidor extends JFrame
         menuServidor.add(itemSair);
 
         menuBanco.setMnemonic(KeyEvent.VK_B);
+        itemConfigBanco.setIcon(Icones.carregar("banco"));
         itemConfigBanco.addActionListener(e -> configurarBanco());
         itemTestarBanco.addActionListener(e -> testarBanco());
         menuBanco.add(itemConfigBanco);
         menuBanco.add(itemTestarBanco);
 
         menuClientes.setMnemonic(KeyEvent.VK_C);
-        itemAviso.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, ActionEvent.CTRL_MASK));
+        itemAviso.setIcon(Icones.carregar("aviso"));
+        itemAviso.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
         itemAviso.addActionListener(e -> enviarAviso());
+        itemDesconectar.setIcon(Icones.carregar("excluir"));
         itemDesconectar.addActionListener(e -> desconectarSelecionado());
         menuClientes.add(itemAviso);
         menuClientes.add(itemDesconectar);
 
         menuRelatorios.setMnemonic(KeyEvent.VK_R);
-        itemExportarLog.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, ActionEvent.CTRL_MASK));
+        itemExportarLog.setIcon(Icones.carregar("exportar"));
+        itemExportarLog.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK));
         itemExportarLog.addActionListener(e -> exportarLog());
         itemPastaLogs.addActionListener(e -> abrirPastaLogs());
         menuRelatorios.add(itemExportarLog);
@@ -219,9 +228,15 @@ public class TelaServidor extends JFrame
         textos.setOpaque(false);
         tituloLabel.setFont(tituloLabel.getFont().deriveFont(Font.BOLD, 20f));
         tituloLabel.setForeground(Color.WHITE);
+        tituloLabel.setIcon(Icones.carregar("app-20"));
+        tituloLabel.setIconTextGap(10);
         statusLabel.setFont(statusLabel.getFont().deriveFont(Font.BOLD, 13f));
         detalheLabel.setForeground(new Color(169, 177, 214));
+        detalheLabel.setIcon(Icones.carregar("seguranca"));
+        detalheLabel.setIconTextGap(6);
         bancoLabel.setForeground(new Color(169, 177, 214));
+        bancoLabel.setIcon(Icones.carregar("banco"));
+        bancoLabel.setIconTextGap(6);
         textos.add(tituloLabel);
         textos.add(statusLabel);
         textos.add(detalheLabel);
@@ -231,6 +246,9 @@ public class TelaServidor extends JFrame
         portaLabel.setForeground(Color.WHITE);
         idiomaLabel.setForeground(Color.WHITE);
         portaField.setText(config.get("servidor.porta"));
+        iniciarButton.setIcon(Icones.carregar("iniciar"));
+        pararButton.setIcon(Icones.carregar("parar"));
+        avisoButton.setIcon(Icones.carregar("aviso"));
         iniciarButton.addActionListener(e -> iniciar());
         pararButton.addActionListener(e -> parar());
         avisoButton.addActionListener(e -> enviarAviso());
@@ -285,15 +303,15 @@ public class TelaServidor extends JFrame
         JPanel filtros = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         filtros.add(filtroLabel);
         filtros.add(filtroCombo);
-        filtros.add(new JLabel("🔎"));
+        filtros.add(new JLabel(Icones.carregar("buscar")));
         filtros.add(buscaField);
         JPanel abaLog = new JPanel(new BorderLayout());
         abaLog.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
         abaLog.add(filtros, BorderLayout.NORTH);
         abaLog.add(new JScrollPane(tabelaLog), BorderLayout.CENTER);
 
-        abas.addTab("", abaClientes);
-        abas.addTab("", abaLog);
+        abas.addTab("", Icones.carregar("tutores"), abaClientes);
+        abas.addTab("", Icones.carregar("auditoria"), abaLog);
         return abas;
     }
 
@@ -322,11 +340,11 @@ public class TelaServidor extends JFrame
 
     private void aplicaIdioma()
     {   setTitle(Idioma.get("app.titulo"));
-        tituloLabel.setText("🐾  " + Idioma.get("app.titulo"));
+        tituloLabel.setText(Idioma.get("app.titulo"));
         portaLabel.setText(Idioma.get("cab.porta"));
-        iniciarButton.setText("▶ " + Idioma.get("menu.iniciar"));
-        pararButton.setText("■ " + Idioma.get("menu.parar"));
-        avisoButton.setText("📢 " + Idioma.get("menu.aviso"));
+        iniciarButton.setText(Idioma.get("menu.iniciar"));
+        pararButton.setText(Idioma.get("menu.parar"));
+        avisoButton.setText(Idioma.get("menu.aviso"));
         idiomaLabel.setText(Idioma.get("menu.idioma"));
         menuServidor.setText(Idioma.get("menu.servidor"));
         menuBanco.setText(Idioma.get("menu.banco"));
@@ -347,8 +365,8 @@ public class TelaServidor extends JFrame
         for (int i = 0; i < itensIdioma.size(); i++)
             itensIdioma.get(i).setSelected(Idioma.SUPORTADOS[i].equals(Idioma.getIdioma()));
         idiomaCombo.setSelectedItem(Idioma.getIdioma());
-        abas.setTitleAt(0, "👥 " + Idioma.get("aba.clientes"));
-        abas.setTitleAt(1, "📜 " + Idioma.get("aba.auditoria"));
+        abas.setTitleAt(0, Idioma.get("aba.clientes"));
+        abas.setTitleAt(1, Idioma.get("aba.auditoria"));
         filtroLabel.setText(Idioma.get("log.filtro"));
         int sel = Math.max(0, filtroCombo.getSelectedIndex());
         filtroCombo.removeAllItems();
@@ -392,10 +410,10 @@ public class TelaServidor extends JFrame
         {   bancoLabel.setText(Idioma.get("banco.conectando"));
             String versao = ConexaoBD.testar();
             InicializadorBD.preparar(msg -> Auditoria.info("BANCO", msg));
-            bancoLabel.setText("🛢  " + versao + "  •  " + config.get("db.host") + ":" + config.get("db.porta") + "/" + config.get("db.nome"));
+            bancoLabel.setText(versao + "  •  " + config.get("db.host") + ":" + config.get("db.porta") + "/" + config.get("db.nome"));
         }
         catch (SQLException | IOException e)
-        {   bancoLabel.setText("🛢  " + Idioma.get("banco.semConexao"));
+        {   bancoLabel.setText(Idioma.get("banco.semConexao"));
             Auditoria.registrar("servidor", "-", Auditoria.Tipo.ERRO, "BANCO", e.getMessage());
             int op = JOptionPane.showConfirmDialog(this, Idioma.get("banco.perguntaConfigurar", e.getMessage()),
                                                    Idioma.get("comum.erro"), JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE);
@@ -591,7 +609,7 @@ public class TelaServidor extends JFrame
             {   case 0: return s.getOrigem();
                 case 1: return s.logado() ? s.getUsuario().getNome() : Idioma.get("col.naoLogado");
                 case 2: return s.logado() ? s.getUsuario().getPerfil().name() : "-";
-                case 3: return s.getConectadoEm().format(Datas.BR_DATA_HORA);
+                case 3: return Datas.porExtenso(s.getConectadoEm(), Idioma.getIdioma());
                 case 4:
                 {   Duration d = Duration.between(s.getConectadoEm(), LocalDateTime.now());
                     return String.format("%02d:%02d:%02d", d.toHours(), d.toMinutesPart(), d.toSecondsPart());

@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>vetcore-cliente</artifactId>
-    <name>VetCore - Cliente (Swing + interface web)</name>
+    <name>VetCore - Cliente (100% Java Swing)</name>
 
     <dependencies>
         <dependency>
@@ -22,7 +22,7 @@
 
     <build>
         <plugins>
-            <!-- Gera dist/VetCore-Cliente.jar (a interface web compilada vai dentro, em /web) -->
+            <!-- Gera dist/VetCore-Cliente.jar executavel (100% Java Swing + icones PNG + i18n) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>

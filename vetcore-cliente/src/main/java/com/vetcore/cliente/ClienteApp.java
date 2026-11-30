@@ -1,29 +1,25 @@
 package com.vetcore.cliente;
 
 import com.vetcore.cliente.rede.ConexaoServidor;
-import com.vetcore.cliente.web.PonteHttp;
-import java.io.IOException;
+import com.vetcore.cliente.ui.TelaPrincipalCliente;
+import com.vetcore.cliente.ui.Tema;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 /**
- * Ponto de entrada do CLIENTE VetCore.
+ * Ponto de entrada do CLIENTE VetCore 2.0 (100% Java Swing, codificado a mao).
  *
- *   java -jar VetCore-Cliente.jar                       -> janela Swing + interface
+ *   java -jar VetCore-Cliente.jar
  *   java -jar VetCore-Cliente.jar --servidor=10.0.0.5:5050 --conectar
- *   java -jar VetCore-Cliente.jar --sem-janela          -> so a ponte (testes)
- *   opcoes: --porta-web=8090
  */
 public class ClienteApp
 {
-    public static void main(String[] args) throws IOException
+    public static void main(String[] args)
     {   Preferencias prefs = new Preferencias();
-        boolean semJanela = false, conectarJa = false;
-        int portaWeb = 8090;
+        boolean conectarJa = false;
         for (String a : args)
-        {   if (a.equals("--sem-janela"))           semJanela = true;
-            else if (a.equals("--conectar"))        conectarJa = true;
-            else if (a.startsWith("--porta-web="))  portaWeb = Integer.parseInt(a.substring(12));
+        {   if (a.equals("--conectar"))
+                conectarJa = true;
             else if (a.startsWith("--servidor="))
             {   String[] hp = a.substring(11).split(":");
                 prefs.set("servidor.host", hp[0]);
@@ -32,38 +28,21 @@ public class ClienteApp
             }
         }
         IdiomaCliente.setIdioma(IdiomaCliente.paraLocale(prefs.get("idioma")));
+        Tema.setEscuro(!"claro".equalsIgnoreCase(prefs.get("tema")));
 
         ConexaoServidor conexao = new ConexaoServidor();
-        PonteHttp ponte = new PonteHttp(conexao, prefs);
-        ponte.iniciar(portaWeb);
-        System.out.println("Interface do VetCore em " + ponte.getUrl());
-
-        if (semJanela)
-        {   if (conectarJa)
-            {   try
-                {   conexao.conectar(prefs.get("servidor.host"), prefs.getPorta());
-                    System.out.println("Conectado a " + conexao.getHost() + ":" + conexao.getPorta()
-                                     + " | chave do servidor " + conexao.getImpressaoDigital());
-                }
-                catch (IOException e)
-                {   System.out.println("Falha ao conectar: " + e.getMessage());
-                }
-            }
-            return;                                 // a ponte HTTP segue rodando
-        }
-
-        final boolean conectar = conectarJa;
+        final boolean autoConectar = conectarJa;
         SwingUtilities.invokeLater(() ->
         {   try
-            {   UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            {   UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
             }
             catch (Exception e)
-            {   // visual padrao
+            {   // segue com o padrao
             }
-            TelaCliente tela = new TelaCliente(conexao, ponte, prefs);
+            TelaPrincipalCliente tela = new TelaPrincipalCliente(conexao, prefs);
             tela.setVisible(true);
-            if (conectar)
-                tela.conectar(true);
+            if (autoConectar)
+                tela.conectarAutomatico();
         });
     }
 }

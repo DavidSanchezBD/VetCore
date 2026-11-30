@@ -132,13 +132,25 @@ class RegrasTest
 
     @Test
     void cincoIdiomasTemTodasAsChaves()
-    {   java.util.ResourceBundle base = java.util.ResourceBundle.getBundle("i18n.servidor", Idioma.SUPORTADOS[0]);
-        for (java.util.Locale l : Idioma.SUPORTADOS)
-        {   java.util.ResourceBundle b = java.util.ResourceBundle.getBundle("i18n.servidor", l,
-                    java.util.ResourceBundle.Control.getNoFallbackControl(java.util.ResourceBundle.Control.FORMAT_DEFAULT));
-            for (String k : base.keySet())
-                assertTrue(b.containsKey(k), l + " sem a chave " + k);
+    {   for (String bundle : new String[] { "i18n.servidor", "i18n.relatorios" })
+        {   java.util.ResourceBundle base = java.util.ResourceBundle.getBundle(bundle, Idioma.SUPORTADOS[0]);
+            for (java.util.Locale l : Idioma.SUPORTADOS)
+            {   java.util.ResourceBundle b = java.util.ResourceBundle.getBundle(bundle, l,
+                        java.util.ResourceBundle.Control.getNoFallbackControl(java.util.ResourceBundle.Control.FORMAT_DEFAULT));
+                for (String k : base.keySet())
+                    assertTrue(b.containsKey(k), bundle + " (" + l + ") sem a chave " + k);
+            }
         }
         assertEquals(5, Idioma.SUPORTADOS.length);
+    }
+
+    @Test
+    void formatacaoDeDatasPorLocale()
+    {   LocalDateTime dt = LocalDateTime.of(2026, 12, 1, 7, 40);
+        for (java.util.Locale l : Idioma.SUPORTADOS)
+        {   assertFalse(Datas.porExtenso(dt, l).isBlank());
+            assertFalse(Datas.dataPorExtenso(dt.toLocalDate(), l).isBlank());
+            assertFalse(Datas.formatarComDateFormat(dt, l).isBlank());
+        }
     }
 }

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     VetCore 2.0 - Projeto II (ECM251 - Linguagem de Programacao I)
-    Projeto Maven com 3 modulos:
-      vetcore-comum     -> protocolo, criptografia (RSA + AES) e CRC-8 usados pelos dois lados
+    Projeto Maven 100% Java com 3 modulos:
+      vetcore-comum     -> protocolo, criptografia (RSA + AES), CRC-8 e icones PNG (ImageIcon)
       vetcore-servidor  -> servidor multithread (Java Sockets) + JDBC/MySQL + painel Swing
-      vetcore-cliente   -> aplicativo do cliente (Swing + ponte local para a interface web)
+      vetcore-cliente   -> aplicativo desktop do cliente (100% Java Swing codificado a mao)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
